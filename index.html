@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DockOps Marine Constructor App</title>
+    <meta
+      name="description"
+      content="A streamlined mobile-first operations prototype for marine construction teams."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="side-rail" aria-label="Primary">
+        <div class="brand-mark" aria-hidden="true">DO</div>
+        <button class="rail-button active" type="button" data-view-target="field">Field</button>
+        <button class="rail-button" type="button" data-view-target="cash">Cash</button>
+        <button class="rail-button" type="button" data-view-target="projects">Projects</button>
+        <button class="rail-button" type="button" data-view-target="sales">Sales</button>
+        <button class="rail-button" type="button" data-view-target="inbox">Inbox</button>
+        <button class="rail-button" type="button" data-view-target="pricing">Pricing</button>
+      </aside>
+
+      <div class="phone-frame">
+        <header class="app-header">
+          <div>
+            <p class="eyebrow">Marine operations</p>
+            <h1>DockOps</h1>
+          </div>
+          <button class="sync-pill" type="button" id="syncButton">
+            <span class="sync-dot" aria-hidden="true"></span>
+            QB + US Bank
+          </button>
+        </header>
+
+        <section class="hero-card">
+          <div>
+            <p class="eyebrow">Today</p>
+            <h2>Run the work, catch the risk.</h2>
+            <p>
+              Time, cash, projects, sales, email, and pricing are grouped by the
+              decisions crews make every day.
+            </p>
+          </div>
+          <div class="hero-actions">
+            <button class="primary-action" type="button" data-view-target="field">Enter time</button>
+            <button class="secondary-action" type="button" data-view-target="projects">Review alerts</button>
+          </div>
+        </section>
+
+        <main class="view-stack">
+          <section class="view active" id="field" aria-labelledby="field-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Daily entry</p>
+                <h2 id="field-title">Field board</h2>
+              </div>
+              <span class="status-chip">4 active jobs</span>
+            </div>
+
+            <article class="card">
+              <div class="card-heading">
+                <h3>Log labor</h3>
+                <p>Assign time to a current job or yard work.</p>
+              </div>
+              <form class="time-form" id="timeForm">
+                <label>
+                  Crew member
+                  <select name="crew">
+                    <option>Riley Thompson</option>
+                    <option>Chris Walters</option>
+                    <option>Marcos Lee</option>
+                    <option>Avery Stone</option>
+                  </select>
+                </label>
+                <label>
+                  Assignment
+                  <select name="assignment">
+                    <option>Oak Harbor Dock Repair</option>
+                    <option>Pier 12 Seawall</option>
+                    <option>Morgan Boat Lift Install</option>
+                    <option>Shop / Yard</option>
+                  </select>
+                </label>
+                <div class="split-fields">
+                  <label>
+                    Hours
+                    <input name="hours" inputmode="decimal" min="0" step="0.25" type="number" value="8" />
+                  </label>
+                  <label>
+                    Cost code
+                    <select name="costCode">
+                      <option>Labor - install</option>
+                      <option>Labor - demo</option>
+                      <option>Equipment</option>
+                      <option>Mobilization</option>
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  Notes
+                  <textarea name="notes" rows="3" placeholder="What changed in the field?"></textarea>
+                </label>
+                <button class="primary-action full-width" type="submit">Save field entry</button>
+              </form>
+              <p class="inline-feedback" id="timeFeedback" role="status"></p>
+            </article>
+
+            <article class="card warning-card">
+              <div class="card-heading horizontal">
+                <div>
+                  <h3>Missing expected inputs</h3>
+                  <p>Jobs with no labor or material plan are surfaced first.</p>
+                </div>
+                <span class="count-badge">2</span>
+              </div>
+              <div class="alert-list">
+                <div class="alert-row">
+                  <span class="alert-severity">Labor</span>
+                  <div>
+                    <strong>North Cove Ramp</strong>
+                    <p>No labor expected for the next 5 field days.</p>
+                  </div>
+                </div>
+                <div class="alert-row">
+                  <span class="alert-severity">Materials</span>
+                  <div>
+                    <strong>Morgan Boat Lift Install</strong>
+                    <p>No pilings, hardware, or lift components assigned.</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card compact-card">
+              <h3>Crew focus</h3>
+              <div class="focus-grid">
+                <div>
+                  <span>Start</span>
+                  <strong>Pier 12</strong>
+                </div>
+                <div>
+                  <span>Blocker</span>
+                  <strong>Permit photo</strong>
+                </div>
+                <div>
+                  <span>Next</span>
+                  <strong>Order timber</strong>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section class="view" id="cash" aria-labelledby="cash-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Cash flow</p>
+                <h2 id="cash-title">Runway snapshot</h2>
+              </div>
+              <span class="status-chip positive">Live bank</span>
+            </div>
+
+            <article class="card cash-card">
+              <p class="eyebrow">Projected available cash</p>
+              <strong class="cash-total" id="cashTotal">$0</strong>
+              <div class="formula-grid">
+                <div>
+                  <span>US Bank balance</span>
+                  <strong id="bankBalance">$0</strong>
+                </div>
+                <div>
+                  <span>Invoices open</span>
+                  <strong id="invoiceTotal">$0</strong>
+                </div>
+                <div>
+                  <span>Expenses over $1k</span>
+                  <strong id="expenseTotal">$0</strong>
+                </div>
+              </div>
+              <p class="formula-note">
+                Current balance minus large future expenses plus outstanding invoices.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-heading horizontal">
+                <h3>Future expenses over $1k</h3>
+                <button class="text-button" type="button">Add bill</button>
+              </div>
+              <div class="money-list">
+                <div>
+                  <span>Crane rental - Pier 12</span>
+                  <strong>$8,600</strong>
+                </div>
+                <div>
+                  <span>Timber order - Oak Harbor</span>
+                  <strong>$12,400</strong>
+                </div>
+                <div>
+                  <span>Lift components - Morgan</span>
+                  <strong>$18,250</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3>Outstanding invoices</h3>
+              <div class="invoice-strip">
+                <button class="invoice-card" type="button">
+                  <span>INV-1048</span>
+                  <strong>$32,800</strong>
+                  <small>Pier 12, due Friday</small>
+                </button>
+                <button class="invoice-card" type="button">
+                  <span>INV-1051</span>
+                  <strong>$18,700</strong>
+                  <small>Oak Harbor, due in 8 days</small>
+                </button>
+              </div>
+            </article>
+          </section>
+
+          <section class="view" id="projects" aria-labelledby="projects-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Project view</p>
+                <h2 id="projects-title">Pier 12 Seawall</h2>
+              </div>
+              <span class="status-chip warning">2 alerts</span>
+            </div>
+
+            <article class="card project-summary">
+              <div>
+                <span>Contract</span>
+                <strong>$148k</strong>
+              </div>
+              <div>
+                <span>Cost to date</span>
+                <strong>$92k</strong>
+              </div>
+              <div>
+                <span>P&L glance</span>
+                <strong class="positive-text">+18%</strong>
+              </div>
+            </article>
+
+            <article class="card warning-card">
+              <h3>Outstanding items</h3>
+              <div class="alert-list">
+                <div class="alert-row">
+                  <span class="alert-severity">Permit</span>
+                  <div>
+                    <strong>Upload shoreline inspection photo</strong>
+                    <p>Needed before county approval can close.</p>
+                  </div>
+                </div>
+                <div class="alert-row">
+                  <span class="alert-severity">Buy</span>
+                  <div>
+                    <strong>Confirm riprap delivery window</strong>
+                    <p>Missing delivery date affects Thursday work plan.</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-heading horizontal">
+                <h3>Tasks and deadlines</h3>
+                <button class="text-button" type="button" id="addTaskButton">Add task</button>
+              </div>
+              <div class="task-list" id="taskList">
+                <label class="task-row">
+                  <input type="checkbox" />
+                  <span>Submit permit photo</span>
+                  <input aria-label="Submit permit photo deadline" type="date" value="2026-06-04" />
+                </label>
+                <label class="task-row">
+                  <input type="checkbox" />
+                  <span>Order 24 ft treated timber</span>
+                  <input aria-label="Order timber deadline" type="date" value="2026-06-05" />
+                </label>
+                <label class="task-row">
+                  <input type="checkbox" />
+                  <span>Schedule barge for crane day</span>
+                  <input aria-label="Schedule barge deadline" type="date" value="2026-06-08" />
+                </label>
+              </div>
+            </article>
+
+            <article class="card ai-card">
+              <div class="card-heading">
+                <h3>Voice to next steps</h3>
+                <p>Speak the field note. AI drafts tasks, owners, and deadlines.</p>
+              </div>
+              <textarea
+                id="voiceInput"
+                rows="4"
+                placeholder="Example: Need Zach to call supplier, confirm riprap, and send permit photo by Thursday."
+              ></textarea>
+              <div class="button-row">
+                <button class="secondary-action" type="button" id="voiceButton">Start voice input</button>
+                <button class="primary-action" type="button" id="aiButton">Create list</button>
+              </div>
+              <div class="ai-output" id="aiOutput" aria-live="polite">
+                <span>AI next steps will appear here.</span>
+              </div>
+            </article>
+          </section>
+
+          <section class="view" id="sales" aria-labelledby="sales-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Sales / CRM</p>
+                <h2 id="sales-title">Lead desk</h2>
+              </div>
+              <button class="status-chip button-chip" type="button">Load from QB</button>
+            </div>
+
+            <article class="card lead-card">
+              <div class="lead-top">
+                <div>
+                  <span class="pipeline-stage">New lead</span>
+                  <h3>Harbor House Marina</h3>
+                  <p>Slip expansion and fuel dock repair.</p>
+                </div>
+                <strong>$86k est.</strong>
+              </div>
+              <div class="contact-actions">
+                <a href="tel:+1555010133">Call</a>
+                <a href="sms:+1555010133">SMS</a>
+                <a href="mailto:owner@example.com">Email</a>
+              </div>
+              <div class="detail-grid">
+                <div>
+                  <span>Next step</span>
+                  <strong>Send revised estimate</strong>
+                </div>
+                <div>
+                  <span>Deadline</span>
+                  <strong>Jun 6</strong>
+                </div>
+              </div>
+              <label>
+                Notes
+                <textarea rows="3">Wants work complete before holiday traffic. Ask about night work access.</textarea>
+              </label>
+              <button class="secondary-action full-width" type="button">View QB estimates</button>
+            </article>
+
+            <article class="card">
+              <h3>Simple pipeline</h3>
+              <div class="pipeline-list">
+                <button class="pipeline-row" type="button">
+                  <span>Needs estimate</span>
+                  <strong>3</strong>
+                </button>
+                <button class="pipeline-row" type="button">
+                  <span>Waiting on owner</span>
+                  <strong>5</strong>
+                </button>
+                <button class="pipeline-row" type="button">
+                  <span>Ready to schedule</span>
+                  <strong>2</strong>
+                </button>
+              </div>
+            </article>
+
+            <article class="card compact-card">
+              <h3>Recommended next fields</h3>
+              <p>
+                Source, probability, site visit date, permit status, and decision maker
+                add useful context without bloating the lead screen.
+              </p>
+            </article>
+          </section>
+
+          <section class="view" id="inbox" aria-labelledby="inbox-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Email inbox</p>
+                <h2 id="inbox-title">Needs response</h2>
+              </div>
+              <span class="status-chip warning">6 unread</span>
+            </div>
+
+            <article class="card email-card high-priority">
+              <div class="email-meta">
+                <span>Harbor House Marina</span>
+                <strong>Follow up today</strong>
+              </div>
+              <h3>Can you send the updated dock estimate?</h3>
+              <p>
+                Linked to CRM lead. Waiting response blocks the next sales step.
+              </p>
+              <div class="suggested-reply">
+                <span>Suggested reply</span>
+                <p>
+                  Thanks for checking in. I will send the revised estimate today
+                  with the alternate piling option and a target install window.
+                </p>
+              </div>
+              <div class="button-row">
+                <button class="primary-action" type="button">Approve reply</button>
+                <button class="secondary-action" type="button">Edit</button>
+              </div>
+            </article>
+
+            <article class="card email-card">
+              <div class="email-meta">
+                <span>County permits</span>
+                <strong>Project alert</strong>
+              </div>
+              <h3>Inspection photo missing</h3>
+              <p>Pier 12 task created. Suggested response includes the assigned owner.</p>
+              <div class="suggested-reply">
+                <span>Suggested reply</span>
+                <p>
+                  We have assigned the shoreline inspection photo to Zach and will
+                  upload it by Thursday morning.
+                </p>
+              </div>
+            </article>
+          </section>
+
+          <section class="view" id="pricing" aria-labelledby="pricing-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Pricing</p>
+                <h2 id="pricing-title">Estimate products</h2>
+              </div>
+              <button class="status-chip button-chip" type="button">Sync QB items</button>
+            </div>
+
+            <article class="card">
+              <div class="card-heading">
+                <h3>Used in estimates</h3>
+                <p>Products and services grouped by category, subcategory, and assignment.</p>
+              </div>
+              <div class="price-list">
+                <div class="price-row">
+                  <div>
+                    <strong>8 in treated piling</strong>
+                    <span>Materials / Timber / Dock repair</span>
+                  </div>
+                  <strong>$74.00 / ft</strong>
+                </div>
+                <div class="price-row">
+                  <div>
+                    <strong>Barge and crane day</strong>
+                    <span>Equipment / Heavy lift / Seawall</span>
+                  </div>
+                  <strong>$6,850</strong>
+                </div>
+                <div class="price-row">
+                  <div>
+                    <strong>Lift install labor</strong>
+                    <span>Labor / Install / Boat lift</span>
+                  </div>
+                  <strong>$96.00 / hr</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3>Manual item</h3>
+              <form class="pricing-form" id="pricingForm">
+                <label>
+                  Item name
+                  <input name="item" type="text" placeholder="Riprap delivery" />
+                </label>
+                <div class="split-fields">
+                  <label>
+                    Category
+                    <select name="category">
+                      <option>Materials</option>
+                      <option>Labor</option>
+                      <option>Equipment</option>
+                      <option>Subcontractor</option>
+                    </select>
+                  </label>
+                  <label>
+                    Assignment
+                    <select name="assignment">
+                      <option>Dock repair</option>
+                      <option>Seawall</option>
+                      <option>Boat lift</option>
+                      <option>Yard</option>
+                    </select>
+                  </label>
+                </div>
+                <button class="primary-action full-width" type="submit">Add pricing item</button>
+              </form>
+              <p class="inline-feedback" id="pricingFeedback" role="status"></p>
+            </article>
+          </section>
+        </main>
+
+        <nav class="bottom-nav" aria-label="Primary mobile">
+          <button class="nav-button active" type="button" data-view-target="field">Field</button>
+          <button class="nav-button" type="button" data-view-target="cash">Cash</button>
+          <button class="nav-button" type="button" data-view-target="projects">Projects</button>
+          <button class="nav-button" type="button" data-view-target="sales">Sales</button>
+          <button class="nav-button" type="button" data-view-target="inbox">Inbox</button>
+          <button class="nav-button" type="button" data-view-target="pricing">Pricing</button>
+        </nav>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
