@@ -188,7 +188,7 @@
                 <h3>Future expenses over $1k</h3>
                 <button class="text-button" type="button">Add bill</button>
               </div>
-              <div class="money-list">
+              <div class="money-list" id="futureExpenseList">
                 <div>
                   <span>Crane rental - Pier 12</span>
                   <strong>$8,600</strong>
@@ -243,6 +243,49 @@
                 <span>P&L glance</span>
                 <strong class="positive-text">+18%</strong>
               </div>
+            </article>
+
+            <article class="card deposit-card">
+              <div class="card-heading">
+                <h3>Customer deposit</h3>
+                <p>If a paid invoice amount is exactly half the invoice, apply it as the deposit.</p>
+              </div>
+              <div class="split-fields">
+                <label>
+                  Invoice amount
+                  <input id="projectInvoiceAmount" inputmode="decimal" min="0" step="100" type="number" value="32800" />
+                </label>
+                <label>
+                  Paid amount found
+                  <input id="projectPaidAmount" inputmode="decimal" min="0" step="100" type="number" value="16400" />
+                </label>
+              </div>
+              <div class="deposit-status" id="customerDepositStatus">
+                <span>Deposit status</span>
+                <strong>Checking paid amount...</strong>
+              </div>
+            </article>
+
+            <article class="card dock-outsourced-card">
+              <div class="check-panel">
+                <label class="toggle-row">
+                  <input id="dockOutsourced" type="checkbox" />
+                  <span>Dock outsourced</span>
+                </label>
+                <p>Add Mac's as a future expense for half the outsourced dock total.</p>
+              </div>
+              <label>
+                Total outsourced dock amount
+                <input id="dockTotalAmount" inputmode="decimal" min="0" step="100" type="number" value="72000" disabled />
+              </label>
+              <label class="vendor-deposit-box" id="vendorDepositBox">
+                <input id="vendorDepositPaid" type="checkbox" disabled />
+                <span>
+                  Vendor dep paid
+                  <strong id="vendorDepositAmount">$36,000</strong>
+                </span>
+              </label>
+              <p class="inline-feedback" id="vendorDepositWarning" role="status"></p>
             </article>
 
             <article class="card warning-card">

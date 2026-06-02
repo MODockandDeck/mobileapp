@@ -9,8 +9,17 @@ const money = new Intl.NumberFormat("en-US", {
 
 const cashFlow = {
   bankBalance: 128400,
-  futureExpensesOver1000: [8600, 12400, 18250],
+  futureExpensesOver1000: [
+    { label: "Crane rental - Pier 12", amount: 8600 },
+    { label: "Timber order - Oak Harbor", amount: 12400 },
+    { label: "Lift components - Morgan", amount: 18250 },
+  ],
   outstandingInvoices: [32800, 18700],
+};
+
+const projectDeposit = {
+  customerDepositPaid: false,
+  customerDepositAmount: 0,
 };
 
 function setActiveView(viewId) {
@@ -30,7 +39,10 @@ function setActiveView(viewId) {
 }
 
 function calculateCashFlow() {
-  const expenseTotal = cashFlow.futureExpensesOver1000.reduce((sum, value) => sum + value, 0);
+  const expenseTotal = cashFlow.futureExpensesOver1000.reduce(
+    (sum, expense) => sum + expense.amount,
+    0
+  );
   const invoiceTotal = cashFlow.outstandingInvoices.reduce((sum, value) => sum + value, 0);
   const projectedCash = cashFlow.bankBalance - expenseTotal + invoiceTotal;
 
@@ -38,6 +50,94 @@ function calculateCashFlow() {
   document.querySelector("#expenseTotal").textContent = money.format(expenseTotal);
   document.querySelector("#invoiceTotal").textContent = money.format(invoiceTotal);
   document.querySelector("#cashTotal").textContent = money.format(projectedCash);
+  renderFutureExpenses();
+}
+
+function renderFutureExpenses() {
+  const list = document.querySelector("#futureExpenseList");
+  if (!list) {
+    return;
+  }
+
+  list.innerHTML = cashFlow.futureExpensesOver1000
+    .map(
+      (expense) => `
+        <div>
+          <span>${expense.label}</span>
+          <strong>${money.format(expense.amount)}</strong>
+        </div>
+      `
+    )
+    .join("");
+}
+
+function getMoneyInputValue(selector) {
+  const value = Number(document.querySelector(selector).value);
+  return Number.isFinite(value) ? value : 0;
+}
+
+function updateCustomerDepositStatus() {
+  const invoiceAmount = getMoneyInputValue("#projectInvoiceAmount");
+  const paidAmount = getMoneyInputValue("#projectPaidAmount");
+  const invoiceCents = Math.round(invoiceAmount * 100);
+  const paidCents = Math.round(paidAmount * 100);
+  const isExactHalfPayment = invoiceCents > 0 && paidCents * 2 === invoiceCents;
+  const status = document.querySelector("#customerDepositStatus");
+
+  projectDeposit.customerDepositPaid = isExactHalfPayment;
+  projectDeposit.customerDepositAmount = isExactHalfPayment ? paidAmount : 0;
+
+  status.classList.toggle("good", isExactHalfPayment);
+  status.classList.toggle("needs-attention", !isExactHalfPayment && paidAmount > 0);
+  status.innerHTML = isExactHalfPayment
+    ? `<span>Deposit applied</span><strong>${money.format(paidAmount)} customer deposit paid</strong>`
+    : `<span>Deposit not matched</span><strong>Paid amount must equal exactly 1/2 of invoice</strong>`;
+
+  updateDockOutsourcing();
+}
+
+function upsertMacsExpense(amount, shouldShowExpense) {
+  const macsLabel = "Mac's - dock outsourced deposit";
+  cashFlow.futureExpensesOver1000 = cashFlow.futureExpensesOver1000.filter(
+    (expense) => expense.label !== macsLabel
+  );
+
+  if (shouldShowExpense && amount > 1000) {
+    cashFlow.futureExpensesOver1000.push({ label: macsLabel, amount });
+  }
+}
+
+function updateDockOutsourcing() {
+  const outsourced = document.querySelector("#dockOutsourced").checked;
+  const totalInput = document.querySelector("#dockTotalAmount");
+  const vendorPaidInput = document.querySelector("#vendorDepositPaid");
+  const vendorBox = document.querySelector("#vendorDepositBox");
+  const warning = document.querySelector("#vendorDepositWarning");
+  const vendorDeposit = getMoneyInputValue("#dockTotalAmount") / 2;
+  const vendorDepositPaid = vendorPaidInput.checked;
+  const needsVendorAttention = outsourced && projectDeposit.customerDepositPaid && !vendorDepositPaid;
+
+  totalInput.disabled = !outsourced;
+  vendorPaidInput.disabled = !outsourced;
+  document.querySelector("#vendorDepositAmount").textContent = money.format(vendorDeposit);
+
+  vendorBox.classList.toggle("good", outsourced && vendorDepositPaid);
+  vendorBox.classList.toggle("needs-attention", needsVendorAttention);
+
+  if (!outsourced) {
+    warning.textContent = "";
+    vendorPaidInput.checked = false;
+  } else if (vendorDepositPaid) {
+    warning.textContent = "Mac's deposit is marked paid.";
+  } else if (needsVendorAttention) {
+    warning.textContent = "Customer deposit is paid. Mark Mac's vendor deposit paid or schedule it now.";
+  } else {
+    warning.textContent = `Mac's future expense added for ${money.format(vendorDeposit)}.`;
+  }
+
+  upsertMacsExpense(vendorDeposit, outsourced && !vendorDepositPaid);
+  updateCustomerDepositStatus();
+calculateCashFlow();
 }
 
 function showTemporaryMessage(element, message) {
@@ -116,6 +216,15 @@ document.querySelector("#pricingForm").addEventListener("submit", (event) => {
 });
 
 document.querySelector("#addTaskButton").addEventListener("click", addGeneratedTask);
+
+["#projectInvoiceAmount", "#projectPaidAmount"].forEach((selector) => {
+  document.querySelector(selector).addEventListener("input", updateCustomerDepositStatus);
+});
+
+["#dockOutsourced", "#dockTotalAmount", "#vendorDepositPaid"].forEach((selector) => {
+  document.querySelector(selector).addEventListener("input", updateDockOutsourcing);
+  document.querySelector(selector).addEventListener("change", updateDockOutsourcing);
+});
 
 document.querySelector("#aiButton").addEventListener("click", () => {
   const note = document.querySelector("#voiceInput").value;
